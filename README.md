@@ -39,12 +39,13 @@
 
 ### 第 2 步：配置 Secrets
 
-进入你 Fork 后的仓库，点击 **Settings → Secrets and variables → Actions → New repository secret**，逐个添加以下 7 个 Secret：
+进入你 Fork 后的仓库，点击 **Settings → Secrets and variables → Actions → New repository secret**，逐个添加以下 8 个 Secret：
 
 | Secret 名称 | 说明 | 示例 |
 |---|---|---|
 | `STUID` | 复旦学号 | `22307110000` |
 | `UISPSW` | UIS 统一身份认证密码 | `your_password` |
+| `UIS_TOTP_SECRET` | 二次验证动态口令（TOTP）的 Base32 密钥（见下） | `JBSWY3DPEHPK3PXP` |
 | `COURSE_IDS` | 要监控的课程 ID，多个用英文逗号分隔 | `35472,30251` |
 | `DASHSCOPE_API_KEY` | ModelScope 平台 API Key | `ms-xxxxxxxx` |
 | `SMTP_EMAIL` | 用于发送邮件的 QQ 邮箱 | `123456@qq.com` |
@@ -52,6 +53,16 @@
 | `RECEIVER_EMAIL` | 接收摘要邮件的邮箱（可以和发件邮箱相同） | `you@m.fudan.edu.com` |
 
 不知道这些secrets是什么意思？见如下讲解：
+
+#### 配置动态口令二次验证（TOTP）
+
+> 2026-11-09 起 iCourse/UIS 升级了登录策略：密码验证通过后还会要求二次验证（TOTP 动态口令）。没有配置 `UIS_TOTP_SECRET` 时，日志会出现 `No loginToken in iCourse CAS response`，程序会提示补充该 Secret。
+
+1. 打开 [UIS 个人中心 → 账号安全](https://id.fudan.edu.cn/uc/#/pc/userCenter/accountSecurity)；
+2. 在「动态口令」中按提示绑定认证器（手机上的任意 TOTP App 均可）；
+3. **保存绑定时显示的 Base32 密钥**（形如 `JBSWY3DPEHPK3PXP`），把它填到仓库 Secret `UIS_TOTP_SECRET`。
+
+注意：密钥只用于生成 30 秒一次的 6 位动态码，程序不会把它发给任何第三方。
 
 ### 第 3 步：获取课程 ID
 

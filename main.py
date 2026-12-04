@@ -13,7 +13,7 @@ from src.emailer import Emailer
 from src.icourse import ICourseClient
 from src.summarizer import Summarizer
 from src.transcriber import IncompleteAudioError, NoAudioStreamError, Transcriber
-from src.webvpn import WebVPNSession
+from src.webvpn import SecondFactorError, WebVPNSession
 
 
 def process_lecture(
@@ -130,6 +130,10 @@ def login_with_retry(max_attempts: int = 5) -> WebVPNSession:
             print("[Login] iCourse CAS...")
             vpn.authenticate_icourse()
             return vpn
+        except SecondFactorError:
+            # TOTP problems will not fix themselves by retrying the password.
+            vpn.session.close()
+            raise
         except Exception as e:
             if attempt < max_attempts - 1:
                 print(f"  Failed: {type(e).__name__}, retrying...")

@@ -2,6 +2,9 @@ import os
 
 STUDENT_ID = os.environ.get("StuId", "")
 PASSWORD = os.environ.get("UISPsw", "")
+# UIS requires a TOTP second factor since 2026-11-09. Base32 secret from the
+# UIS account-security binding page (repository secret UIS_TOTP_SECRET).
+TOTP_SECRET = os.environ.get("UIS_TOTP_SECRET", "").strip()
 
 WEBVPN_BASE = "https://webvpn.fudan.edu.cn"
 IDP_BASE = "https://id.fudan.edu.cn"
