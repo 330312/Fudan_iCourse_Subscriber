@@ -169,6 +169,7 @@ def run():
     vpn = login_with_retry()
     client = ICourseClient(vpn)
     email_items = []
+    failed: list[str] = []
 
     for course_id in config.COURSE_IDS:
         try:
@@ -247,10 +248,12 @@ def run():
                             "summary": summary,
                         })
                 except Exception:
+                    failed.append(sub_id)
                     print(f"    ERROR processing {sub_id}:")
                     traceback.print_exc()
 
         except Exception:
+            failed.append(f"course {course_id}")
             print(f"  ERROR processing course {course_id}:")
             traceback.print_exc()
 
@@ -282,6 +285,10 @@ def run():
             traceback.print_exc()
 
     print(f"\n{'=' * 60}")
+    if failed:
+        print(f"[FAIL] Run finished with {len(failed)} failure(s): {', '.join(failed)}")
+        print("Fix the errors above and re-run; saved transcripts are reused.")
+        raise SystemExit(1)
     print("Run complete.")
 
 

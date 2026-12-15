@@ -25,11 +25,24 @@ USER_AGENT = (
 # LLM (ModelScope OpenAI-compatible API)
 DASHSCOPE_API_KEY = os.environ.get("DASHSCOPE_API_KEY", "")
 LLM_BASE_URL = "https://api-inference.modelscope.cn/v1/"
-# Keep models with a confirmed working provider on ModelScope's inference API.
-# Qwen3.5-397B-A17B completed a real summarization request in the workflow;
-# other configured IDs previously returned "has no provider supported".
+# ModelScope occasionally removes the inference provider behind an individual
+# model ID (HTTP 400 "has no provider supported"), so keep several fallbacks.
+# They are tried in order. Override the list without a code change by setting
+# the LLM_MODELS repository variable / env var (comma-separated).
+_DEFAULT_LLM_MODELS = [
+    "Qwen/Qwen3.8-27B",
+    "deepseek-ai/DeepSeek-V4.1-Flash",
+    "Qwen/Qwen3.8-Flash-Next",
+    "ZhipuAI/GLM-5.2",
+    "moonshotai/Kimi-K3.1-Pro",
+    "Qwen/Qwen3.5-397B-A17B",  # kept as last resort in case its provider returns
+]
 LLM_MODELS = [
-    "Qwen/Qwen3.5-397B-A17B",
+    m.strip()
+    for m in (
+        os.environ.get("LLM_MODELS") or ",".join(_DEFAULT_LLM_MODELS)
+    ).split(",")
+    if m.strip()
 ]
 
 # Gemini fallback (for content policy bypass)
