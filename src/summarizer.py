@@ -115,6 +115,11 @@ class Summarizer:
             timeout=180,
         )
         result = response.choices[0].message.content
+        if not result or not result.strip():
+            raise RuntimeError(
+                f"empty response from {model} "
+                f"(finish_reason={response.choices[0].finish_reason})"
+            )
         elapsed = time.time() - t0
         print(
             f"[Summarizer] Done ({model}): {len(content)} chars input"

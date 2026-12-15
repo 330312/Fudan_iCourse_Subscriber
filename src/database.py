@@ -87,7 +87,12 @@ class Database:
         return {row["sub_id"] for row in rows}
 
     def get_unprocessed_lectures(self, course_id: str | None = None) -> list[dict]:
-        query = "SELECT * FROM lectures WHERE processed_at IS NULL"
+        # Also retry rows that were marked processed with an empty summary
+        # (e.g. the LLM returned empty content).
+        query = (
+            "SELECT * FROM lectures "
+            "WHERE processed_at IS NULL OR summary = ''"
+        )
         params = ()
         if course_id:
             query += " AND course_id = ?"
